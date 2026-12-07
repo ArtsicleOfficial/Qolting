@@ -4,6 +4,7 @@ import com.qolting.QoltingPlugin;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import net.runelite.api.*;
+import net.runelite.api.gameval.InventoryID;
 import net.runelite.api.gameval.SpriteID;
 import net.runelite.api.gameval.VarbitID;
 import net.runelite.client.game.ItemStats;
@@ -50,6 +51,10 @@ public class QoltingPrayerTimeOverlay extends Overlay {
         int total = 0;
         for (Item item : items)
         {
+            if (item.getId() < 0)
+            {
+                continue;
+            }
             ItemStats is = qoltingPlugin.itemManager.getItemStats(item.getId());
             if (is != null && is.getEquipment() != null)
             {
@@ -63,13 +68,9 @@ public class QoltingPrayerTimeOverlay extends Overlay {
     {
         final int drainEffect = getDrainEffect();
         String result = "";
-        ItemContainer c = qoltingPlugin.client.getItemContainer(InventoryID.INVENTORY);
-        Item[] items = {};
-        if(c != null) {
-            items = c.getItems();
-        }
         if(drainEffect != 0) {
-            int prayerBonus = totalPrayerBonus(items);
+            ItemContainer equipment = qoltingPlugin.client.getItemContainer(InventoryID.WORN);
+            int prayerBonus = equipment == null ? 0 : totalPrayerBonus(equipment.getItems());
 
             // Calculate how many seconds each prayer points last so the prayer bonus can be applied
             // https://oldschool.runescape.wiki/w/Prayer#Prayer_drain_mechanics
